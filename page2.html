@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-3 của Thanh Huyền</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --bg-pink: #f4e3e6;
+            --envelope-dark: #d78282;
+            --envelope-light: #e5a9a9;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            background: var(--bg-pink);
+            /* Ưu tiên ảnh nền nen.jpg như các trang trước */
+            background: url("nen.jpg") center/cover no-repeat;
+            overflow: hidden;
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Khối chữ - lùi lên trên khi ảnh active */
+        .text-box { 
+            transition: 0.4s ease-in-out; 
+            z-index: 2;
+        }
+        .text-box.move-up { transform: translateY(-80px) scale(0.9); }
+
+        .name {
+            font-size: 8vw;
+            max-font-size: 40px;
+            color: var(--primary-pink); /* Chỉnh màu theo page 2 */
+            min-height: 60px;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Ảnh - phóng to */
+        .photo-box {
+            margin: 20px 0;
+            z-index: 5;
+            transition: 0.4s ease-in-out;
+        }
+        .photo {
+            width: 55vw;
+            max-width: 220px;
+            border-radius: 20px;
+            border: 5px solid white; /* Thêm viền trắng cho giống khung ảnh */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: 0.4s ease-in-out;
+            cursor: pointer;
+        }
+        .photo.active { transform: scale(1.3); }
+
+        /* Khối Button - lùi xuống dưới */
+        .btn-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: 0.4s ease-in-out;
+            z-index: 2;
+        }
+        .btn-wrapper.move-down { transform: translateY(80px) scale(0.9); }
+
+        .btn-box {
+            background: var(--envelope-light); /* Lấy màu light từ page 2 */
+            padding: 10px 25px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .btn { font-size: 30px; cursor: pointer; }
+
+        .click-hint {
+            font-family: 'Dancing Script', cursive; /* Đổi font giống page 2 */
+            font-size: 16px;
+            color: var(--primary-pink);
+            font-weight: bold;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Tim bay trang trí */
+        .heart {
+            position: fixed;
+            bottom: -20px;
+            font-size: 20px;
+            color: var(--primary-pink);
+            animation: fly 6s linear forwards;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        @keyframes fly {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="text-box" id="textBox">
+        <div class="name" id="typing"></div>
+    </div>
+
+    <div class="photo-box">
+        <img src="anh4.jpg" class="photo" id="photo">
+    </div>
+
+    <div class="btn-wrapper" id="btnWrapper">
+        <div class="btn-box" id="btnBox" onclick="openLetter()">
+            <div class="btn">💌</div>
+        </div>
+        <div class="click-hint">Đồng chí chạm vào lá thư để nhận quà nhé!</div>
+    </div>
+
+    <script>
+        /* Hiệu ứng đánh máy */
+        const text = "Happy Women's Day\nThanh Huyền ❤️";
+        let i = 0;
+        function typeEffect(){
+            if(i < text.length){
+                let char = text.charAt(i);
+                if(char === "\n"){
+                    document.getElementById("typing").innerHTML += "<br>";
+                }else{
+                    document.getElementById("typing").innerHTML += char;
+                }
+                i++;
+                setTimeout(typeEffect, 120);
+            }
+        }
+        typeEffect();
+
+        /* Hiệu ứng di chuyển đồng bộ khi chạm ảnh */
+        const photo = document.getElementById("photo");
+        const textBox = document.getElementById("textBox");
+        const btnWrapper = document.getElementById("btnWrapper");
+
+        photo.onclick = function(){
+            photo.classList.toggle("active"); 
+            textBox.classList.toggle("move-up"); 
+            btnWrapper.classList.toggle("move-down"); 
+        };
+
+        /* Hiệu ứng tim bay trang trí phông nền */
+        function createHeart(){
+            const heart = document.createElement("div");
+            heart.className = "heart";
+            heart.innerHTML = "❤";
+            heart.style.left = Math.random()*100 + "vw";
+            heart.style.fontSize = (15 + Math.random()*15) + "px";
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+        setInterval(createHeart, 800);
+
+        /* Chuyển sang trang thư */
+        function openLetter(){
+            window.location.href="page3.html";
+        }
+    </script>
+</body>
+</html>
